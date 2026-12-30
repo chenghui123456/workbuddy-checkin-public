@@ -244,7 +244,9 @@ def refresh_access_token(rt):
     返回 (access_token, new_refresh_token, err)；成功时 err 为 None。
     该端点不校验 User-Agent，适合云端 / 服务端定时场景。
     """
-    req = urllib.request.Request(PLUGIN_API + REFRESH_PATH, data=b"{}", method="POST")
+    _, _, env_domain = _env_credential()
+    plugin_api = ("https://%s" % env_domain) if env_domain else PLUGIN_API
+    req = urllib.request.Request(plugin_api + REFRESH_PATH, data=b"{}", method="POST")
     req.add_header("Content-Type", "application/json")
     req.add_header("X-Refresh-Token", rt)
     req.add_header("X-Auth-Refresh-Source", "plugin")
