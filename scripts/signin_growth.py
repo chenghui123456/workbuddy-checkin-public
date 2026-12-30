@@ -2382,9 +2382,16 @@ def run_growth(headers, endpoint):
                 travel = state
                 daily_limit = bool(dig(sbody, "daily_limit_reached"))
             else:
-                parts.append("旅行状态无法识别，跳过开 Buddy 与派出")
-                failures += 1
-                hard_failures += 1
+                travel_data = dig(sbody, "data")
+                if isinstance(travel_data, dict) and not travel_data:
+                    # 账号尚未领养 Buddy / 旅行功能未开启：接口返回 code=0 且 data={}
+                    # 属于正常初始态，不应判为失败；待用户在客户端领养后自动进入派出流程。
+                    parts.append("Buddy 旅行尚未开启（账号暂无旅行数据，领养 Buddy 后自动派出）")
+                    travel = "idle"
+                else:
+                    parts.append("旅行状态无法识别，跳过开 Buddy 与派出")
+                    failures += 1
+                    hard_failures += 1
         if travel == "arrived":
             record_id = dig(sbody, "record_id")
             ccode, cbody = post(base + "/buddy/travel/claim", headers, {"record_id": record_id})
